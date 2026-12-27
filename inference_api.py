@@ -4,13 +4,18 @@ from enum import StrEnum
 from pathlib import Path
 
 import torch
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+from generation import Provider, ProviderError, Route, generate_answer
 
 
 MODEL_NAME = "Bert-Tiny-Task-Classification-Model"
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "train" / "model" / MODEL_NAME
+WEB_PATH = Path(__file__).resolve().parent / "web"
 MAX_LENGTH = 256  # Matches the tokenizer settings used for fine-tuning.
 
 
@@ -39,6 +44,12 @@ class Prediction(BaseModel):
     probabilities: dict[Difficulty, float]
 
 
+class GeneratedAnswer(BaseModel):
+    classification: Prediction
+    route: Route
+    answer: str
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     model_path = Path(os.environ.get("CORTEX_MODEL_PATH", DEFAULT_MODEL_PATH)).resolve()
@@ -52,10 +63,23 @@ async def lifespan(app: FastAPI):
     if model.config.id2label != dict(enumerate(Difficulty)):
         raise RuntimeError(f"Expected a model with easy, medium, and hard labels at {model_path}.")
     app.state.model = model
+    app.state.routes = {
+        Difficulty.EASY: Route(tier="low", provider=Provider.OLLAMA, model="gemma3:270m"),
+        Difficulty.MEDIUM: Route(tier="medium", provider=Provider.GROQ, model="qwen/qwen3.8-27b"),
+        Difficulty.HARD: Route(
+            tier="high", provider=Provider.GEMINI, model=os.environ.get("CORTEX_GEMINI_MODEL", "gemini-3.8-flash")
+        ),
+    }
     yield
 
 
-app = FastAPI(title="Cortex AI Prompt Difficulty API", lifespan=lifespan)
+app = FastAPI(title="Cortex AI Prompt Router", lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=WEB_PATH), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def web_app() -> FileResponse:
+    return FileResponse(WEB_PATH / "index.html")
 
 
 @app.get("/health")
@@ -65,11 +89,53 @@ def health() -> dict[str, str]:
 
 @app.post("/predict")
 def predict(payload: PredictionInput, request: Request) -> Prediction:
-    model = request.app.state.model
-    tokenizer = request.app.state.tokenizer
-    prompt = payload.prompt
+    return classify(request.app, prompt_text(payload))
+
+
+@app.get("/routes")
+def routes(request: Request) -> dict[Difficulty, Route]:
+    return request.app.state.routes
+
+
+@app.post("/generate")
+def generate(
+    payload: PredictionInput,
+    request: Request,
+    response: Response,
+    x_groq_api_key: str | None = Header(default=None),
+    x_gemini_api_key: str | None = Header(default=None),
+) -> GeneratedAnswer:
+    prompt = prompt_text(payload)
+    classification = classify(request.app, prompt)
+    route = request.app.state.routes[classification.label]
+    api_key = {Provider.GROQ: x_groq_api_key, Provider.GEMINI: x_gemini_api_key}.get(route.provider)
+    try:
+        answer = generate_answer(route, prompt, api_key)
+    except ProviderError as error:
+        raise HTTPException(
+            status_code=error.status,
+            detail={
+                "code": error.code,
+                "message": str(error),
+                "route": route.model_dump(),
+                "difficulty": classification.label,
+            },
+            headers={"Cache-Control": "no-store"},
+        ) from None
+
+    response.headers["Cache-Control"] = "no-store"
+    return GeneratedAnswer(classification=classification, route=route, answer=answer)
+
+
+def prompt_text(payload: PredictionInput) -> str:
     if payload.context:
-        prompt = f"{prompt}\n\nContext: {payload.context}"
+        return f"{payload.prompt}\n\nContext: {payload.context}"
+    return payload.prompt
+
+
+def classify(app: FastAPI, prompt: str) -> Prediction:
+    model = app.state.model
+    tokenizer = app.state.tokenizer
     inputs = tokenizer(
         prompt,
         truncation=True,
