@@ -1,0 +1,8 @@
+/cortex-ai/
+__pycache__/
+
+/train/model/*
+!/train/model/Bert-Tiny-Task-Classification-Model/
+/train/model/Bert-Tiny-Task-Classification-Model/*
+!/train/model/Bert-Tiny-Task-Classification-Model/README.md
+!/train/model/Bert-Tiny-Task-Classification-Model/metrics.json

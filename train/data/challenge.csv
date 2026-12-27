@@ -1,0 +1,91 @@
+prompt,text,label,label_id
+Convert 14:30 to 12-hour time.,Convert 14:30 to 12-hour time.,easy,0
+Write a small Python script that reads a CSV and displays counts of each unique category.,Write a small Python script that reads a CSV and displays counts of each unique category.,medium,1
+Make this sentence polite: send me the document.,Make this sentence polite: send me the document.,easy,0
+"Explain train, validation, and test splits and give a practical split example.","Explain train, validation, and test splits and give a practical split example.",medium,1
+What is the default HTTP port?,What is the default HTTP port?,easy,0
+"Build a decision engine that routes requests across multiple inference providers under capacity, accuracy, latency and budget constraints; define optimization and fallback.","Build a decision engine that routes requests across multiple inference providers under capacity, accuracy, latency and budget constraints; define optimization and fallback.",hard,2
+"Create a simple REST API in pseudocode for a to-do list, with endpoints and response codes.","Create a simple REST API in pseudocode for a to-do list, with endpoints and response codes.",medium,1
+"In Git, which command shows the working tree status?","In Git, which command shows the working tree status?",easy,0
+"My sales table has order_id, city, amount and order_date. Write a query for monthly revenue by city.","My sales table has order_id, city, amount and order_date. Write a query for monthly revenue by city.",medium,1
+what's 18% of 250?,what's 18% of 250?,easy,0
+"Optimize this scheduling problem: 12 jobs with precedence dependencies, heterogeneous GPU capacities, deadlines, uncertainty in run time, and varying inference cost.","Optimize this scheduling problem: 12 jobs with precedence dependencies, heterogeneous GPU capacities, deadlines, uncertainty in run time, and varying inference cost.",hard,2
+"Please read this whole sentence carefully because I keep confusing the terminology: when an experiment rejects a true null hypothesis, what type of error is it called?","Please read this whole sentence carefully because I keep confusing the terminology: when an experiment rejects a true null hypothesis, what type of error is it called?",easy,0
+Round 3.678 to two decimal places.,Round 3.678 to two decimal places.,easy,0
+Outline a basic workflow to OCR scanned invoices and organize the extracted fields.,Outline a basic workflow to OCR scanned invoices and organize the extracted fields.,medium,1
+I am preparing a presentation on data engineering with several diagrams and a lot of detail. I only need the expansion of ETL on this slide.,I am preparing a presentation on data engineering with several diagrams and a lot of detail. I only need the expansion of ETL on this slide.,easy,0
+"Develop an algorithm for selecting retraining triggers under concept drift, noisy monitoring signals, limited labeling budgets, and asymmetric business costs.","Develop an algorithm for selecting retraining triggers under concept drift, noisy monitoring signals, limited labeling budgets, and asymmetric business costs.",hard,2
+"Write a Python function to remove duplicate strings while preserving order, and show two test cases.","Write a Python function to remove duplicate strings while preserving order, and show two test cases.",medium,1
+"Plan a zero-downtime database migration with concurrent writes, schema changes, consistency checks, and safe rollback.","Plan a zero-downtime database migration with concurrent writes, schema changes, consistency checks, and safe rollback.",hard,2
+"Build a multi-objective optimization method for selecting model placement across local CPUs, GPUs and cloud APIs under workload and hardware uncertainty.","Build a multi-objective optimization method for selecting model placement across local CPUs, GPUs and cloud APIs under workload and hardware uncertainty.",hard,2
+Write a subject line for asking HR about interview status.,Write a subject line for asking HR about interview status.,easy,0
+Design a basic spreadsheet to track internship applications and follow-up dates.,Design a basic spreadsheet to track internship applications and follow-up dates.,medium,1
+Prove or refute the claim that optimizing accuracy alone always minimizes expected misclassification cost.,Prove or refute the claim that optimizing accuracy alone always minimizes expected misclassification cost.,hard,2
+"Create a basic schema for customers and orders, then show a query joining the tables.","Create a basic schema for customers and orders, then show a query joining the tables.",medium,1
+Show how to compute a rolling 7-day average from daily values in pandas.,Show how to compute a rolling 7-day average from daily values in pandas.,medium,1
+"Design a privacy-preserving federated learning evaluation with non-IID clients, communication budgets, attack-resilient aggregation, and ablation studies.","Design a privacy-preserving federated learning evaluation with non-IID clients, communication budgets, attack-resilient aggregation, and ablation studies.",hard,2
+"Design a fault-tolerant booking engine that prevents overselling across concurrent OTA and direct bookings, accounting for stale inventory and retries.","Design a fault-tolerant booking engine that prevents overselling across concurrent OTA and direct bookings, accounting for stale inventory and retries.",hard,2
+Walk me through creating a confusion matrix from actual and predicted class labels.,Walk me through creating a confusion matrix from actual and predicted class labels.,medium,1
+"There are four people available 2–5pm, 3–6pm, 1–4pm, and 3:30–7pm. Find the common meeting time and explain your method.","There are four people available 2–5pm, 3–6pm, 1–4pm, and 3:30–7pm. Find the common meeting time and explain your method.",medium,1
+"Create an experiment evaluating whether contextual retrieval improves factual accuracy independently of model size, using controls, annotation methods, and statistical analysis.","Create an experiment evaluating whether contextual retrieval improves factual accuracy independently of model size, using controls, annotation methods, and statistical analysis.",hard,2
+Which Excel function adds numbers in a range?,Which Excel function adds numbers in a range?,easy,0
+What is the capital of Japan?,What is the capital of Japan?,easy,0
+Name one greenhouse gas.,Name one greenhouse gas.,easy,0
+What is a model's inference latency? One line please.,What is a model's inference latency? One line please.,easy,0
+"Calculate the mean, median, and population standard deviation for 2, 4, 4, 6, 9, showing the steps.","Calculate the mean, median, and population standard deviation for 2, 4, 4, 6, 9, showing the steps.",medium,1
+Give a short comparison of two broad income statement metrics: gross margin and operating margin.,Give a short comparison of two broad income statement metrics: gross margin and operating margin.,medium,1
+"A large data join generates plausible totals but several customer cohorts disappear. Explain how to identify overlapping keys, temporal join issues, aggregation grain changes, and missingness bias.","A large data join generates plausible totals but several customer cohorts disappear. Explain how to identify overlapping keys, temporal join issues, aggregation grain changes, and missingness bias.",hard,2
+Estimate causal effects with unmeasured confounding.,Estimate causal effects with unmeasured confounding.,hard,2
+Is 17 an even number?,Is 17 an even number?,easy,0
+How do I identify and remove duplicate lead records in a spreadsheet without losing unique records?,How do I identify and remove duplicate lead records in a spreadsheet without losing unique records?,medium,1
+"Design Cortex's confidence-aware model router with calibrated quality forecasts, cost and latency objectives, fallback policy, and offline evaluation.","Design Cortex's confidence-aware model router with calibrated quality forecasts, cost and latency objectives, fallback policy, and offline evaluation.",hard,2
+"Make a monthly study schedule around 4 subjects, two hours a day and weekly revision.","Make a monthly study schedule around 4 subjects, two hours a day and weekly revision.",medium,1
+Evaluate whether semantic caching can safely replace repeated LLM inference when prompts have near-identical embeddings but different factual constraints; propose a rigorous test and fallback policy.,Evaluate whether semantic caching can safely replace repeated LLM inference when prompts have near-identical embeddings but different factual constraints; propose a rigorous test and fallback policy.,hard,2
+Explain how Git merge and rebase differ and when a beginner should use each.,Explain how Git merge and rebase differ and when a beginner should use each.,medium,1
+"Build a multi-region deployment architecture with constrained operating spend, explicit recovery targets, and a quantitative reliability tradeoff.","Build a multi-region deployment architecture with constrained operating spend, explicit recovery targets, and a quantitative reliability tradeoff.",hard,2
+"Design a controlled benchmarking methodology comparing BERT routing classifiers with different sizes while isolating hardware, batch size, data leakage, and latency variability.","Design a controlled benchmarking methodology comparing BERT routing classifiers with different sizes while isolating hardware, batch size, data leakage, and latency variability.",hard,2
+Explain the intuition behind p-values and confidence intervals using one simple example.,Explain the intuition behind p-values and confidence intervals using one simple example.,medium,1
+"I am reviewing stats notes on many different distributions and may ask follow-ups later. For now, simply define the median.","I am reviewing stats notes on many different distributions and may ask follow-ups later. For now, simply define the median.",easy,0
+"My hotel has a report with dates, room numbers, room types, and booking statuses. I only want a one-word answer: what column tells me whether a booking is cancelled?","My hotel has a report with dates, room numbers, room types, and booking statuses. I only want a one-word answer: what column tells me whether a booking is cancelled?",easy,0
+"Design an evidence-based migration plan for a legacy monolith with unstable interfaces, limited downtime, and contractual SLA obligations.","Design an evidence-based migration plan for a legacy monolith with unstable interfaces, limited downtime, and contractual SLA obligations.",hard,2
+Draft a short follow-up message to HR after a technical interview and provide a polite alternative.,Draft a short follow-up message to HR after a technical interview and provide a polite alternative.,medium,1
+"One sentence on what an API does, nothing else.","One sentence on what an API does, nothing else.",easy,0
+Suggest a dashboard with five KPIs for a small hotel.,Suggest a dashboard with five KPIs for a small hotel.,medium,1
+Synonym for reliable?,Synonym for reliable?,easy,0
+Make three test cases for a registration form and explain what each checks.,Make three test cases for a registration form and explain what each checks.,medium,1
+Write a Python expression to get the length of a list named items.,Write a Python expression to get the length of a list named items.,easy,0
+Fix the spelling: accomodation.,Fix the spelling: accomodation.,easy,0
+"Plan an affordable weekend itinerary for a hypothetical visitor in a city, without looking up live prices.","Plan an affordable weekend itinerary for a hypothetical visitor in a city, without looking up live prices.",medium,1
+"Derive and validate a constrained integer programming model for assigning shifts fairly while satisfying skills, availability, staffing and maximum-hours requirements.","Derive and validate a constrained integer programming model for assigning shifts fairly while satisfying skills, availability, staffing and maximum-hours requirements.",hard,2
+Prove a nontrivial convergence bound for gradient descent under smooth convex assumptions.,Prove a nontrivial convergence bound for gradient descent under smooth convex assumptions.,hard,2
+Explain the difference between a transformer encoder and decoder with an example.,Explain the difference between a transformer encoder and decoder with an example.,medium,1
+Resolve a distributed deadlock without violating consistency.,Resolve a distributed deadlock without violating consistency.,hard,2
+Convert 2.5 kilograms to grams.,Convert 2.5 kilograms to grams.,easy,0
+"Design a multitenant RAG service with isolation, authorization-aware retrieval, evaluation, monitoring and rollback.","Design a multitenant RAG service with isolation, authorization-aware retrieval, evaluation, monitoring and rollback.",hard,2
+What does CSV stand for?,What does CSV stand for?,easy,0
+"Design a dashboard data pipeline that reconciles event streams and financial records with late events, duplicate transactions, changes to definitions, and audit trails.","Design a dashboard data pipeline that reconciles event streams and financial records with late events, duplicate transactions, changes to definitions, and audit trails.",hard,2
+Derive the EM algorithm for a Gaussian mixture model with missing observations and discuss identifiability.,Derive the EM algorithm for a Gaussian mixture model with missing observations and discuss identifiability.,hard,2
+Diagnose training-serving skew.,Diagnose training-serving skew.,hard,2
+A classifier is well calibrated overall but underestimates risk in one small cohort. Design a validation and calibration strategy with uncertainty and fairness considerations.,A classifier is well calibrated overall but underestimates risk in one small cohort. Design a validation and calibration strategy with uncertainty and fairness considerations.,hard,2
+What is the full form of BERT?,What is the full form of BERT?,easy,0
+Compare precision and recall with a worked example involving 100 predictions.,Compare precision and recall with a worked example involving 100 predictions.,medium,1
+Write a basic product requirements document for adding password reset to an existing web app.,Write a basic product requirements document for adding password reset to an existing web app.,medium,1
+Explain why a high accuracy score can be misleading on an imbalanced dataset.,Explain why a high accuracy score can be misleading on an imbalanced dataset.,medium,1
+What does HTTP stand for?,What does HTTP stand for?,easy,0
+Give me a short Hindi translation of Good morning.,Give me a short Hindi translation of Good morning.,easy,0
+What is a triangle with three equal sides called?,What is a triangle with three equal sides called?,easy,0
+Explain how to choose between a bar chart and a line chart using two mini scenarios.,Explain how to choose between a bar chart and a line chart using two mini scenarios.,medium,1
+Give me just the command to print the current directory on Linux.,Give me just the command to print the current directory on Linux.,easy,0
+Create a 7-day SQL interview practice plan for a fresher.,Create a 7-day SQL interview practice plan for a fresher.,medium,1
+How many minutes are there in 3 hours?,How many minutes are there in 3 hours?,easy,0
+Give one example of a primary key.,Give one example of a primary key.,easy,0
+"Write a beginner explanation of embeddings and cosine similarity, including an example.","Write a beginner explanation of embeddings and cosine similarity, including an example.",medium,1
+Prove correctness of Dijkstra's algorithm.,Prove correctness of Dijkstra's algorithm.,hard,2
+Derive a Bayesian hierarchical model for hotel demand across different seasons and properties with sparse data.,Derive a Bayesian hierarchical model for hotel demand across different seasons and properties with sparse data.,hard,2
+Debug a distributed consumer that commits offsets before durable writes; design idempotent recovery while preserving throughput and ordering guarantees.,Debug a distributed consumer that commits offsets before durable writes; design idempotent recovery while preserving throughput and ordering guarantees.,hard,2
+A forecasting model meets offline error targets but consistently understaffs weekends after deployment. Develop diagnostics and a revised evaluation metric and decision policy.,A forecasting model meets offline error targets but consistently understaffs weekends after deployment. Develop diagnostics and a revised evaluation metric and decision policy.,hard,2
+How do I reverse a string in Python using slicing?,How do I reverse a string in Python using slicing?,easy,0
+"Investigate mismatches between OTA data and internal hotel revenue across time zones, cancellations, delayed settlements, and tax adjustments; propose automated reconciliation.","Investigate mismatches between OTA data and internal hotel revenue across time zones, cancellations, delayed settlements, and tax adjustments; propose automated reconciliation.",hard,2
+"An A/B test improved CTR but revenue declined, and assignment was nonrandom because of a rollout bug. Design a defensible causal analysis and recovery experiment.","An A/B test improved CTR but revenue declined, and assignment was nonrandom because of a rollout bug. Design a defensible causal analysis and recovery experiment.",hard,2
+Describe the steps involved in creating a Docker container for a small FastAPI app.,Describe the steps involved in creating a Docker container for a small FastAPI app.,medium,1
+Help me create a checklist for testing a hotel booking form.,Help me create a checklist for testing a hotel booking form.,medium,1

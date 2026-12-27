@@ -1,0 +1,37 @@
+{
+  "base_model": "prajjwal1/bert-tiny",
+  "base_revision": "6f75de8b60a9f8a2fdf7b69cbd86d9e64bcb3837",
+  "label2id": {
+    "easy": 0,
+    "medium": 1,
+    "hard": 2
+  },
+  "max_length": 256,
+  "split_examples": {
+    "train": 80000,
+    "validation": 10000,
+    "test": 10000,
+    "challenge": 90
+  },
+  "best_checkpoint": "checkpoint-625",
+  "best_validation_macro_f1": 1.0,
+  "training_epochs_completed": 3.0,
+  "test_loss": 0.02162066660821438,
+  "test_accuracy": 0.9999,
+  "test_recall_class_0": 0.9997000599880024,
+  "test_recall_class_1": 1.0,
+  "test_recall_class_2": 1.0,
+  "test_macro_f1": 0.9999000049997501,
+  "test_runtime": 0.9995,
+  "test_samples_per_second": 10004.651,
+  "test_steps_per_second": 79.037,
+  "challenge_loss": 0.3625597357749939,
+  "challenge_accuracy": 0.9,
+  "challenge_recall_class_0": 0.9333333333333333,
+  "challenge_recall_class_1": 0.9333333333333333,
+  "challenge_recall_class_2": 0.8333333333333334,
+  "challenge_macro_f1": 0.9004018681438036,
+  "challenge_runtime": 0.011,
+  "challenge_samples_per_second": 8188.091,
+  "challenge_steps_per_second": 90.979
+}

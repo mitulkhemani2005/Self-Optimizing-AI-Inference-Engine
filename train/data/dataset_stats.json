@@ -1,0 +1,143 @@
+{
+  "rows": 100000,
+  "seed": 20261228,
+  "unique_normalized_prompts": 100000,
+  "label_mapping": {
+    "easy": 0,
+    "medium": 1,
+    "hard": 2
+  },
+  "class_counts": {
+    "medium": 33333,
+    "hard": 33333,
+    "easy": 33334
+  },
+  "split_class_counts": {
+    "train": {
+      "easy": 26667,
+      "medium": 26667,
+      "hard": 26666
+    },
+    "validation": {
+      "easy": 3333,
+      "medium": 3333,
+      "hard": 3334
+    },
+    "test": {
+      "easy": 3334,
+      "medium": 3333,
+      "hard": 3333
+    }
+  },
+  "domains": 16,
+  "domain_class_counts": {
+    "business_operations": {
+      "easy": 2083,
+      "hard": 2084,
+      "medium": 2081
+    },
+    "data_analytics": {
+      "easy": 2090,
+      "hard": 2086,
+      "medium": 2089
+    },
+    "education": {
+      "easy": 2077,
+      "hard": 2074,
+      "medium": 2082
+    },
+    "everyday_planning": {
+      "easy": 2091,
+      "hard": 2089,
+      "medium": 2084
+    },
+    "finance_concepts": {
+      "easy": 2070,
+      "hard": 2077,
+      "medium": 2071
+    },
+    "general_knowledge": {
+      "easy": 2086,
+      "hard": 2086,
+      "medium": 2083
+    },
+    "governance_security": {
+      "easy": 2086,
+      "hard": 2085,
+      "medium": 2085
+    },
+    "language_and_text": {
+      "easy": 2083,
+      "hard": 2088,
+      "medium": 2092
+    },
+    "machine_learning": {
+      "easy": 2090,
+      "hard": 2080,
+      "medium": 2085
+    },
+    "math_statistics": {
+      "easy": 2066,
+      "hard": 2069,
+      "medium": 2073
+    },
+    "product_and_design": {
+      "easy": 2086,
+      "hard": 2094,
+      "medium": 2091
+    },
+    "science_engineering": {
+      "easy": 2081,
+      "hard": 2088,
+      "medium": 2082
+    },
+    "software_programming": {
+      "easy": 2083,
+      "hard": 2082,
+      "medium": 2083
+    },
+    "spreadsheets_sql": {
+      "easy": 2089,
+      "hard": 2085,
+      "medium": 2079
+    },
+    "systems_and_cloud": {
+      "easy": 2086,
+      "hard": 2082,
+      "medium": 2084
+    },
+    "writing_communication": {
+      "easy": 2087,
+      "hard": 2084,
+      "medium": 2089
+    }
+  },
+  "distinct_topic_groups": 478,
+  "distinct_intent_groups": 20160,
+  "topic_groups_crossing_splits": 0,
+  "intent_groups_crossing_splits": 0,
+  "prompt_word_lengths": {
+    "easy": {
+      "min": 2,
+      "p10": 7,
+      "median": 14,
+      "p90": 26,
+      "max": 39
+    },
+    "medium": {
+      "min": 8,
+      "p10": 13,
+      "median": 19,
+      "p90": 25,
+      "max": 35
+    },
+    "hard": {
+      "min": 5,
+      "p10": 11,
+      "median": 21,
+      "p90": 27,
+      "max": 36
+    }
+  },
+  "data_origin": "Synthetic, rule-based with manually authored topic and task families; not independently human-annotated."
+}
