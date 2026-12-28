@@ -19,7 +19,7 @@
 
   <main id="main" class="workspace">
     <h1>Prompt Router</h1>
-    <p class="intro">BERT Tiny rates your prompt’s difficulty and sends it to the matching model.</p>
+    <p class="intro">BERT Tiny estimates difficulty. Cortex chooses an available model based on your priorities.</p>
 
     <div class="workspace-grid">
       <div class="prompt-column">
@@ -29,6 +29,23 @@
             <button type="button" class="quiet-button" id="example">Try an Example</button>
           </div>
           <textarea id="prompt" name="prompt" rows="6" autocomplete="off" placeholder="What would you like help with?" required></textarea>
+          <div class="priority-control">
+            <label for="priority">Routing Priority</label>
+            <select id="priority" name="priority" aria-describedby="weight-summary">
+              <option value="balanced">Balanced</option>
+              <option value="best_quality">Best Quality</option>
+              <option value="fastest">Fastest</option>
+              <option value="lowest_cost">Lowest Cost</option>
+              <option value="custom">Custom</option>
+            </select>
+            <fieldset id="custom-weights" class="custom-weights" hidden disabled>
+              <legend class="visually-hidden">Custom routing weights</legend>
+              <label for="weight-quality">Quality<input id="weight-quality" name="quality" type="number" min="0" step="any" value="50" required></label>
+              <label for="weight-latency">Latency<input id="weight-latency" name="latency" type="number" min="0" step="any" value="25" required></label>
+              <label for="weight-cost">Cost<input id="weight-cost" name="cost" type="number" min="0" step="any" value="25" required></label>
+            </fieldset>
+            <p id="weight-summary" role="status"></p>
+          </div>
           <div class="form-footer">
             <span class="shortcut"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
             <button type="submit" id="run" class="primary-button"><span id="run-label">Run Prompt</span><span aria-hidden="true">→</span></button>
@@ -43,6 +60,21 @@
           <div id="response-route" class="response-route" hidden></div>
           <p id="status" class="response-status" role="status">The selected model’s answer will appear here.</p>
           <div id="answer" class="answer" hidden></div>
+          <details id="decision" class="decision" hidden>
+            <summary>Routing Details <span id="decision-method"></span></summary>
+            <div class="decision-body">
+              <p id="decision-explanation"></p>
+              <dl class="decision-facts">
+                <div><dt>BERT probabilities</dt><dd id="decision-probabilities"></dd></div>
+                <div><dt>Applied weights</dt><dd id="decision-weights"></dd></div>
+                <div><dt>Decision time</dt><dd id="decision-time"></dd></div>
+              </dl>
+              <h3 id="candidate-heading">Candidates</h3>
+              <ul id="decision-candidates" aria-labelledby="candidate-heading"></ul>
+              <p id="decision-fallback" hidden></p>
+              <p id="decision-attempts" hidden></p>
+            </div>
+          </details>
         </section>
       </div>
 

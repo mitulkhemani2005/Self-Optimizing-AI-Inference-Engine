@@ -1,32 +1,27 @@
-import os
 from contextlib import asynccontextmanager
-from enum import StrEnum
 from pathlib import Path
+from typing import Annotated
 
-import torch
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from generation import Provider, ProviderError, Route, generate_answer
+from bert_classifier import BertClassifier
+from inference_orchestrator import GeneratedAnswer, InferenceError, InferenceOrchestrator
+from routing.decision import DecisionEngine
+from routing.registry import load_config
+from routing.scoring import Preferences, Preset, Weights
+from routing.types import Difficulty, Prediction, Provider, Route
 
 
-MODEL_NAME = "Bert-Tiny-Task-Classification-Model"
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "train" / "model" / MODEL_NAME
 WEB_PATH = Path(__file__).resolve().parent / "web"
-MAX_LENGTH = 256  # Matches the tokenizer settings used for fine-tuning.
-
-
-class Difficulty(StrEnum):
-    EASY = "easy"
-    MEDIUM = "medium"
-    HARD = "hard"
+Capability = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1)]
 
 
 class PredictionInput(BaseModel):
-    prompt: str = Field(examples=["What is seven plus five?"])
+    prompt: str = Field(examples=["What is the capital of France?"])
     context: str | None = None
 
     @field_validator("prompt")
@@ -37,39 +32,22 @@ class PredictionInput(BaseModel):
         return value
 
 
-class Prediction(BaseModel):
-    label_id: int
-    label: Difficulty
-    confidence: float
-    probabilities: dict[Difficulty, float]
+class GenerationInput(PredictionInput):
+    preferences: Preferences | None = None
+    required_capabilities: set[Capability] = Field(default_factory=set)
 
 
-class GeneratedAnswer(BaseModel):
-    classification: Prediction
-    route: Route
-    answer: str
+class RoutingSettings(BaseModel):
+    default_preset: Preset
+    presets: dict[Preset, Weights]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    model_path = Path(os.environ.get("CORTEX_MODEL_PATH", DEFAULT_MODEL_PATH)).resolve()
-    if not model_path.is_dir():
-        raise RuntimeError(f"Model directory not found at {model_path}. Set CORTEX_MODEL_PATH to the local export.")
-
-    app.state.tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
-    model = AutoModelForSequenceClassification.from_pretrained(
-        model_path, local_files_only=True, use_safetensors=True
-    ).eval()
-    if model.config.id2label != dict(enumerate(Difficulty)):
-        raise RuntimeError(f"Expected a model with easy, medium, and hard labels at {model_path}.")
-    app.state.model = model
-    app.state.routes = {
-        Difficulty.EASY: Route(tier="low", provider=Provider.OLLAMA, model="gemma3:270m"),
-        Difficulty.MEDIUM: Route(tier="medium", provider=Provider.GROQ, model="qwen/qwen3.8-27b"),
-        Difficulty.HARD: Route(
-            tier="high", provider=Provider.GEMINI, model=os.environ.get("CORTEX_GEMINI_MODEL", "gemini-3.8-flash")
-        ),
-    }
+    config = load_config()
+    classifier = BertClassifier(config.probability_temperature)
+    app.state.classifier = classifier
+    app.state.orchestrator = InferenceOrchestrator(classifier, DecisionEngine(config))
     yield
 
 
@@ -89,68 +67,50 @@ def health() -> dict[str, str]:
 
 @app.post("/predict")
 def predict(payload: PredictionInput, request: Request) -> Prediction:
-    return classify(request.app, prompt_text(payload))
+    return request.app.state.classifier.predict(prompt_text(payload))
 
 
 @app.get("/routes")
 def routes(request: Request) -> dict[Difficulty, Route]:
-    return request.app.state.routes
+    return {model.difficulty: model.route for model in request.app.state.orchestrator.engine.models}
+
+
+@app.get("/routing-settings")
+def routing_settings(request: Request) -> RoutingSettings:
+    config = request.app.state.orchestrator.engine.config
+    return RoutingSettings(default_preset=config.default_preset, presets={
+        preset: weights.normalized() for preset, weights in config.presets.items()
+    })
 
 
 @app.post("/generate")
 def generate(
-    payload: PredictionInput,
+    payload: GenerationInput,
     request: Request,
     response: Response,
     x_groq_api_key: str | None = Header(default=None),
     x_gemini_api_key: str | None = Header(default=None),
 ) -> GeneratedAnswer:
-    prompt = prompt_text(payload)
-    classification = classify(request.app, prompt)
-    route = request.app.state.routes[classification.label]
-    api_key = {Provider.GROQ: x_groq_api_key, Provider.GEMINI: x_gemini_api_key}.get(route.provider)
     try:
-        answer = generate_answer(route, prompt, api_key)
-    except ProviderError as error:
+        result = request.app.state.orchestrator.answer(
+            prompt_text(payload),
+            payload.preferences,
+            {Provider.GROQ: x_groq_api_key, Provider.GEMINI: x_gemini_api_key},
+            {"text"} | payload.required_capabilities,
+        )
+    except InferenceError as error:
+        headers = {"Cache-Control": "no-store"}
+        if error.error.retry_after_seconds is not None:
+            headers["Retry-After"] = str(error.error.retry_after_seconds)
         raise HTTPException(
-            status_code=error.status,
-            detail={
-                "code": error.code,
-                "message": str(error),
-                "route": route.model_dump(),
-                "difficulty": classification.label,
-            },
-            headers={"Cache-Control": "no-store"},
+            status_code=error.error.status, detail=jsonable_encoder(error.detail), headers=headers,
         ) from None
 
     response.headers["Cache-Control"] = "no-store"
-    return GeneratedAnswer(classification=classification, route=route, answer=answer)
+    return result
 
 
 def prompt_text(payload: PredictionInput) -> str:
     if payload.context:
         return f"{payload.prompt}\n\nContext: {payload.context}"
     return payload.prompt
-
-
-def classify(app: FastAPI, prompt: str) -> Prediction:
-    model = app.state.model
-    tokenizer = app.state.tokenizer
-    inputs = tokenizer(
-        prompt,
-        truncation=True,
-        max_length=MAX_LENGTH,
-        return_tensors="pt",
-    )
-    with torch.inference_mode():
-        logits = model(**inputs).logits[0]
-        scores = torch.softmax(logits, dim=-1).tolist()
-
-    label_id = max(range(len(scores)), key=scores.__getitem__)
-    labels = list(Difficulty)
-    return Prediction(
-        label_id=label_id,
-        label=labels[label_id],
-        confidence=scores[label_id],
-        probabilities=dict(zip(labels, scores, strict=True)),
-    )

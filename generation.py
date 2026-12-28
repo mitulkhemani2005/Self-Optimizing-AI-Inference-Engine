@@ -1,34 +1,45 @@
 import os
-from enum import StrEnum
-from typing import Literal
 from urllib.parse import quote
 
 import httpx
-from pydantic import BaseModel
+
+from routing.eligibility import Availability
+from routing.types import Provider, Route
 
 
-class Provider(StrEnum):
-    OLLAMA = "ollama"
-    GROQ = "groq"
-    GEMINI = "gemini"
-
-
-class Route(BaseModel):
-    tier: Literal["low", "medium", "high"]
-    provider: Provider
-    model: str
+PROVIDER_NAMES = {Provider.OLLAMA: "Ollama", Provider.GROQ: "Groq", Provider.GEMINI: "Gemini"}
 
 
 class ProviderError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, retry_after_seconds: int | None = None):
         super().__init__(message)
         self.status = status
         self.code = code
+        self.retry_after_seconds = retry_after_seconds
 
 
-def generate_answer(route: Route, prompt: str, api_key: str | None) -> str:
+def ollama_url() -> str:
+    return os.environ.get("CORTEX_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
+
+def ollama_availability(model: str) -> Availability:
+    try:
+        response = httpx.get(f"{ollama_url()}/api/tags", timeout=2)
+        if response.status_code == 429:
+            return Availability.RATE_LIMIT
+        response.raise_for_status()
+        names = {entry["name"] for entry in response.json()["models"]}
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return Availability.PROVIDER_UNAVAILABLE
+    model_name = model if ":" in model else f"{model}:latest"
+    return Availability.AVAILABLE if model_name in names else Availability.MODEL_UNAVAILABLE
+
+
+def generate_answer(
+    route: Route, prompt: str, api_key: str | None, *, output_budget: int, context_window: int, timeout: float,
+) -> str:
     provider = route.provider
-    provider_name = {Provider.OLLAMA: "Ollama", Provider.GROQ: "Groq", Provider.GEMINI: "Gemini"}[provider]
+    provider_name = PROVIDER_NAMES[provider]
     if provider != Provider.OLLAMA:
         api_key = (api_key or "").strip()
         if not api_key:
@@ -39,21 +50,29 @@ def generate_answer(route: Route, prompt: str, api_key: str | None) -> str:
     headers = {}
     messages = [{"role": "user", "content": prompt}]
     if provider == Provider.OLLAMA:
-        base_url = os.environ.get("CORTEX_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-        url = f"{base_url}/api/chat"
-        payload = {"model": route.model, "messages": messages, "stream": False}
+        url = f"{ollama_url()}/api/chat"
+        payload = {
+            "model": route.model, "messages": messages, "stream": False,
+            "options": {"num_ctx": context_window, "num_predict": output_budget},
+        }
     elif provider == Provider.GROQ:
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {"Authorization": f"Bearer {api_key}"}
-        payload = {"model": route.model, "messages": messages, "reasoning_format": "hidden"}
+        payload = {
+            "model": route.model, "messages": messages, "reasoning_format": "hidden",
+            "max_completion_tokens": output_budget,
+        }
     else:
         model = quote(route.model, safe="")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         headers = {"x-goog-api-key": api_key}
-        payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"maxOutputTokens": output_budget},
+        }
 
     try:
-        response = httpx.post(url, headers=headers, json=payload, timeout=httpx.Timeout(120, connect=5))
+        response = httpx.post(url, headers=headers, json=payload, timeout=httpx.Timeout(timeout, connect=min(5, timeout)))
     except httpx.TimeoutException:
         raise ProviderError(504, "provider_timeout", f"{provider_name} timed out. Run the prompt again.") from None
     except httpx.RequestError:
@@ -87,7 +106,11 @@ def generate_answer(route: Route, prompt: str, api_key: str | None) -> str:
 def provider_response_error(response: httpx.Response, route: Route, provider_name: str) -> ProviderError:
     status = response.status_code
     if status == 429:
-        return ProviderError(429, "rate_limit", f"{provider_name} reported a quota or rate limit. Check your provider quota.")
+        retry_after = response.headers.get("retry-after", "")
+        return ProviderError(
+            429, "rate_limit", f"{provider_name} reported a quota or rate limit. Check your provider quota.",
+            int(retry_after) if retry_after.isascii() and retry_after.isdecimal() and len(retry_after) <= 9 else None,
+        )
     if route.provider != Provider.OLLAMA:
         if status in (401, 403):
             return ProviderError(401, "key_rejected", f"Check your {provider_name} API key and model access.")
@@ -105,4 +128,6 @@ def provider_response_error(response: httpx.Response, route: Route, provider_nam
             else f"{route.model} is unavailable on {provider_name}. Check model access."
         )
         return ProviderError(503, "model_unavailable", message)
-    return ProviderError(502, "provider_error", f"{provider_name} could not answer this prompt. Try again or rephrase it.")
+    if status in (408, 500, 502, 503, 504):
+        return ProviderError(502, "provider_error", f"{provider_name} is temporarily unable to answer.")
+    return ProviderError(502, "provider_rejected", f"{provider_name} rejected the request. Try rephrasing the prompt.")
